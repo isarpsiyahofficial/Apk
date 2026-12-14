@@ -33,10 +33,7 @@ Future<void> _setSurface(
   });
 }
 
-Future<void> _scrollUntilVisible(
-  WidgetTester tester,
-  Finder target,
-) async {
+Future<void> _scrollUntilVisible(WidgetTester tester, Finder target) async {
   await tester.scrollUntilVisible(
     target,
     240,
@@ -70,45 +67,62 @@ void main() {
     expect(find.textContaining('widget görünümü'), findsNothing);
     expect(find.textContaining('Gelişmiş tema'), findsNothing);
 
-    await _scrollUntilVisible(tester, find.byKey(PremiumValuePage.truthBoundaryKey));
+    await _scrollUntilVisible(
+      tester,
+      find.byKey(PremiumValuePage.truthBoundaryKey),
+    );
     expect(find.text('Dini doğruluk paywall değildir'), findsOneWidget);
     expect(find.textContaining('Kur’an’ın temel metni'), findsOneWidget);
 
     await _scrollUntilVisible(tester, find.textContaining('abonelik değildir'));
     expect(find.textContaining('abonelik değildir'), findsOneWidget);
+    expect(
+      find.textContaining('satın alma ve geri yükleme açık değil'),
+      findsOneWidget,
+    );
+    expect(find.byType(FilledButton), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('EN narrow phone with large font keeps truthful copy without overflow', (
-    tester,
-  ) async {
-    await _setSurface(
-      tester,
-      size: const Size(320, 640),
-      textScale: 1.6,
-    );
-    await tester.pumpWidget(_app(const Locale('en')));
-    await tester.pumpAndSettle();
+  testWidgets(
+    'EN narrow phone with large font keeps truthful copy without overflow',
+    (tester) async {
+      await _setSurface(tester, size: const Size(320, 640), textScale: 1.6);
+      await tester.pumpWidget(_app(const Locale('en')));
+      await tester.pumpAndSettle();
 
-    await _scrollUntilVisible(tester, find.text('Zero ads'));
-    expect(find.text('Zero ads'), findsOneWidget);
+      await _scrollUntilVisible(tester, find.text('Zero ads'));
+      expect(find.text('Zero ads'), findsOneWidget);
 
-    await _scrollUntilVisible(
-      tester,
-      find.textContaining('safe text-size and alignment controls'),
-    );
-    expect(find.textContaining('religious text and source information'), findsOneWidget);
-    expect(find.textContaining('widget appearance'), findsNothing);
-    expect(find.textContaining('advanced theme'), findsNothing);
+      await _scrollUntilVisible(
+        tester,
+        find.textContaining('safe text-size and alignment controls'),
+      );
+      expect(
+        find.textContaining('religious text and source information'),
+        findsOneWidget,
+      );
+      expect(find.textContaining('widget appearance'), findsNothing);
+      expect(find.textContaining('advanced theme'), findsNothing);
 
-    await _scrollUntilVisible(tester, find.byKey(PremiumValuePage.truthBoundaryKey));
-    expect(find.text('Religious truth is not paywalled'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+      await _scrollUntilVisible(
+        tester,
+        find.byKey(PremiumValuePage.truthBoundaryKey),
+      );
+      expect(find.text('Religious truth is not paywalled'), findsOneWidget);
+      await _scrollUntilVisible(
+        tester,
+        find.textContaining('not available in this build'),
+      );
+      expect(
+        find.textContaining('not available in this build'),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 
-  testWidgets('AR is RTL and truthful on tablet landscape', (
-    tester,
-  ) async {
+  testWidgets('AR is RTL and truthful on tablet landscape', (tester) async {
     await _setSurface(tester, size: const Size(1200, 800), textScale: 1.3);
     await tester.pumpWidget(_app(const Locale('ar')));
     await tester.pumpAndSettle();
@@ -119,6 +133,7 @@ void main() {
     expect(directionality.textDirection, TextDirection.rtl);
     expect(find.text('بلا إعلانات'), findsOneWidget);
     expect(find.text('جميع التصاميم المئة'), findsOneWidget);
+    expect(find.textContaining('قيد الإعداد'), findsOneWidget);
 
     await _scrollUntilVisible(
       tester,
@@ -127,11 +142,11 @@ void main() {
     expect(find.textContaining('النص الديني ومعلومات المصدر'), findsOneWidget);
     expect(find.textContaining('الودجت'), findsNothing);
 
-    await _scrollUntilVisible(tester, find.byKey(PremiumValuePage.truthBoundaryKey));
-    expect(
-      find.text('صحة المعلومة الدينية ليست خلف جدار دفع'),
-      findsOneWidget,
+    await _scrollUntilVisible(
+      tester,
+      find.byKey(PremiumValuePage.truthBoundaryKey),
     );
+    expect(find.text('صحة المعلومة الدينية ليست خلف جدار دفع'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
