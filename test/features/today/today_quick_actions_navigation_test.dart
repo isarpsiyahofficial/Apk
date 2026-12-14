@@ -33,11 +33,26 @@ void main() {
     expect(find.byType(SnackBar), findsOneWidget);
   });
 
+  testWidgets('Konu Ara opens local search and hides unapproved references', (
+    tester,
+  ) async {
+    await _pumpShell(tester);
+    await _tapShortcut(tester, 'topic-search');
+    final query = find.byKey(const Key('topic-search-query'));
+    expect(query, findsOneWidget);
+    await tester.enterText(query, 'Sabır');
+    await tester.testTextInput.receiveAction(TextInputAction.search);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('topic-search-pending')), findsOneWidget);
+    expect(tester.widget<TextField>(query).controller?.text, isEmpty);
+    expect(find.byKey(const Key('topic-verse-2:153')), findsNothing);
+  });
+
   testWidgets('unwired destinations are not presented as working buttons', (
     tester,
   ) async {
     await _pumpShell(tester);
-    for (final id in ['topic-search', 'dua']) {
+    for (final id in ['dua']) {
       final shortcut = find.byKey(ValueKey('today-quick-$id'));
       expect(tester.widget<InkWell>(shortcut).onTap, isNull);
     }

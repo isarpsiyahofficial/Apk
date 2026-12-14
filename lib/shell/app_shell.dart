@@ -19,6 +19,7 @@ import 'package:islami_hayat/features/quran/presentation/quran_hub_page.dart';
 import 'package:islami_hayat/features/shared/presentation/discover_page.dart';
 import 'package:islami_hayat/features/today/data/daily_verse_repository.dart';
 import 'package:islami_hayat/features/today/presentation/today_page.dart';
+import 'package:islami_hayat/features/topic_search/presentation/local_topic_search_page.dart';
 import 'package:islami_hayat/l10n/app_localizations.dart';
 
 class AppShell extends StatefulWidget {
@@ -134,6 +135,14 @@ class _AppShellState extends State<AppShell> {
     setState(() => _selectedIndex = value);
   }
 
+  Future<void> _openTopicSearch() async {
+    if (!await _guardNewContent() || !mounted) return;
+    final selected = await Navigator.of(context).push<QuranAddress>(
+      MaterialPageRoute<QuranAddress>(builder: (_) => const LocalTopicSearchPage()),
+    );
+    if (selected != null && mounted) await _openQuranAt(selected);
+  }
+
   Future<void> _openQuranAt(QuranAddress address) async {
     if (!await _guardNewContent()) return;
     if (!mounted) return;
@@ -237,6 +246,7 @@ class _AppShellState extends State<AppShell> {
           now: widget.todayNow,
           onContinueQuran: () => unawaited(_select(1)),
           onOpenDailyVerse: _openQuranAt,
+          onOpenTopicSearch: () => unawaited(_openTopicSearch()),
           onOpenDhikr: () => unawaited(_select(3)),
           onOpenExplore: () => unawaited(_select(2)),
           onOpenProphetStory: (prophetId) =>

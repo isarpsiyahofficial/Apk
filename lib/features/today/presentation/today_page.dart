@@ -21,6 +21,7 @@ class TodayPage extends StatefulWidget {
     this.onContinueQuran,
     this.onOpenDailyVerse,
     this.onOpenProphetStory,
+    this.onOpenTopicSearch,
     this.onOpenDhikr,
     this.onOpenExplore,
   }) : quranProgressRepository = quranProgressRepository ??
@@ -36,6 +37,7 @@ class TodayPage extends StatefulWidget {
   final VoidCallback? onContinueQuran;
   final Future<void> Function(QuranAddress address)? onOpenDailyVerse;
   final ValueChanged<String>? onOpenProphetStory;
+  final VoidCallback? onOpenTopicSearch;
   final VoidCallback? onOpenDhikr;
   final VoidCallback? onOpenExplore;
 
@@ -154,7 +156,7 @@ class _TodayPageState extends State<TodayPage> {
           const SizedBox(height: 34),
           _QuickActions(
             items: [
-              _QuickActionData('topic-search', Icons.search, l10n.quickTopicSearch),
+              _QuickActionData('topic-search', Icons.search, l10n.quickTopicSearch, onTap: widget.onOpenTopicSearch),
               _QuickActionData('dua', Icons.volunteer_activism_outlined, l10n.quickDuas),
               _QuickActionData('dhikr', Icons.touch_app_outlined, l10n.quickDhikr, onTap: widget.onOpenDhikr),
               _QuickActionData('explore', Icons.explore_outlined, l10n.quickExplore, onTap: widget.onOpenExplore),
