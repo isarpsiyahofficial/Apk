@@ -205,5 +205,6 @@
   "onboardingFinish": "Open the app",
   "onboardingSaveError": "Could not save your language. Try again or continue for this session.",
   "onboardingContinueWithoutSaving": "Continue without saving",
-  "notificationProfileSubtitle": "Control each category independently. All notifications are opt-in."
+  "notificationProfileSubtitle": "Control each category independently. All notifications are opt-in.",
+  "duaLibraryAwaitingReview": "No reviewed duas are available here yet."
 }

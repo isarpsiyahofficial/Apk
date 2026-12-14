@@ -205,5 +205,6 @@
   "onboardingFinish": "انتقل إلى التطبيق",
   "onboardingSaveError": "تعذّر حفظ اللغة. حاول مرة أخرى أو تابع لهذه الجلسة.",
   "onboardingContinueWithoutSaving": "تابع دون حفظ",
-  "notificationProfileSubtitle": "تحكم بكل فئة بشكل مستقل. جميع الإشعارات اختيارية."
+  "notificationProfileSubtitle": "تحكم بكل فئة بشكل مستقل. جميع الإشعارات اختيارية.",
+  "duaLibraryAwaitingReview": "لا توجد هنا أدعية اكتملت مراجعتها بعد."
 }

@@ -31,13 +31,7 @@ class _DuaLibraryPageState extends State<DuaLibraryPage> {
   final TextEditingController _searchController = TextEditingController();
   DuaCategory? _category;
   _DuaView _view = _DuaView.all;
-  late Future<DuaUserState> _stateFuture;
-
-  @override
-  void initState() {
-    super.initState();
-    _stateFuture = widget.userStateRepository.load();
-  }
+  late Future<DuaUserState> _stateFuture = widget.userStateRepository.load();
 
   @override
   void dispose() {
@@ -69,6 +63,24 @@ class _DuaLibraryPageState extends State<DuaLibraryPage> {
   Widget build(BuildContext context) {
     final locale = Localizations.localeOf(context).languageCode;
     final l10n = AppLocalizations.of(context);
+
+    if (widget.library.all.isEmpty) {
+      return Scaffold(
+        appBar: AppBar(title: Text(l10n.duaLibraryTitle)),
+        body: SafeArea(
+          child: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Text(
+                l10n.duaLibraryAwaitingReview,
+                key: const ValueKey('dua-library-awaiting-review'),
+                textAlign: TextAlign.center,
+              ),
+            ),
+          ),
+        ),
+      );
+    }
 
     return Scaffold(
       appBar: AppBar(title: Text(l10n.duaLibraryTitle)),

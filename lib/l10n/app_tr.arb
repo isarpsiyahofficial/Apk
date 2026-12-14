@@ -205,5 +205,6 @@
   "onboardingFinish": "Uygulamaya geç",
   "onboardingSaveError": "Dil seçimi kaydedilemedi. Yeniden deneyebilir ya da bu oturum için devam edebilirsin.",
   "onboardingContinueWithoutSaving": "Kaydetmeden devam et",
-  "notificationProfileSubtitle": "Her kategoriyi ayrı yönet. Tüm bildirimler isteğe bağlıdır."
+  "notificationProfileSubtitle": "Her kategoriyi ayrı yönet. Tüm bildirimler isteğe bağlıdır.",
+  "duaLibraryAwaitingReview": "Burada henüz incelemesi tamamlanmış dua yok."
 }

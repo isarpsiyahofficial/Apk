@@ -5,6 +5,9 @@ import 'package:islami_hayat/core/monetization/free_home_banner_surface.dart';
 import 'package:islami_hayat/core/responsive/app_breakpoints.dart';
 import 'package:islami_hayat/core/storage/secure_private_user_store.dart';
 import 'package:islami_hayat/features/dhikr/presentation/dhikr_hub_page.dart';
+import 'package:islami_hayat/features/dua/data/bundled_dua_library.dart';
+import 'package:islami_hayat/features/dua/data/dua_user_state_repository.dart';
+import 'package:islami_hayat/features/dua/presentation/dua_library_page.dart';
 import 'package:islami_hayat/features/notifications/domain/daily_verse_notification_t0291.dart';
 import 'package:islami_hayat/features/notifications/domain/dhikr_reminder_t0293.dart';
 import 'package:islami_hayat/features/premium/domain/entitlement_state_machine.dart';
@@ -135,6 +138,19 @@ class _AppShellState extends State<AppShell> {
     setState(() => _selectedIndex = value);
   }
 
+  Future<void> _openDuas() async {
+    if (!await _guardNewContent() || !mounted) return;
+    final library = loadBundledDuaLibrary();
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => DuaLibraryPage(
+          library: library,
+          userStateRepository: DuaUserStateRepository(SecurePrivateUserStore()),
+        ),
+      ),
+    );
+  }
+
   Future<void> _openTopicSearch() async {
     if (!await _guardNewContent() || !mounted) return;
     final selected = await Navigator.of(context).push<QuranAddress>(
@@ -246,6 +262,7 @@ class _AppShellState extends State<AppShell> {
           now: widget.todayNow,
           onContinueQuran: () => unawaited(_select(1)),
           onOpenDailyVerse: _openQuranAt,
+          onOpenDuas: () => unawaited(_openDuas()),
           onOpenTopicSearch: () => unawaited(_openTopicSearch()),
           onOpenDhikr: () => unawaited(_select(3)),
           onOpenExplore: () => unawaited(_select(2)),

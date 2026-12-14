@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:islami_hayat/core/storage/storage_boundaries.dart';
+import 'package:islami_hayat/features/dua/presentation/dua_library_page.dart';
 import 'package:islami_hayat/features/quran/data/quran_reading_progress_repository.dart';
 import 'package:islami_hayat/features/quran/data/quran_search_repository.dart';
 import 'package:islami_hayat/features/today/data/daily_verse_repository.dart';
@@ -48,24 +49,53 @@ void main() {
     expect(find.byKey(const Key('topic-verse-2:153')), findsNothing);
   });
 
-  testWidgets('unwired destinations are not presented as working buttons', (
-    tester,
-  ) async {
-    await _pumpShell(tester);
-    for (final id in ['dua']) {
-      final shortcut = find.byKey(ValueKey('today-quick-$id'));
-      expect(tester.widget<InkWell>(shortcut).onTap, isNull);
-    }
+  for (final code in ['tr', 'en', 'ar']) {
+    testWidgets('Dualar opens without unreviewed content in $code', (
+      tester,
+    ) async {
+      await _pumpShell(tester, locale: Locale(code));
+      await _tapShortcut(tester, 'dua');
+      final page = find.byType(DuaLibraryPage);
+      expect(page, findsOneWidget);
+      final l10n = AppLocalizations.of(tester.element(page));
+      expect(find.text(l10n.duaLibraryTitle), findsOneWidget);
+      final pending = find.byKey(const Key('dua-library-awaiting-review'));
+      expect(tester.widget<Text>(pending).data, l10n.duaLibraryAwaitingReview);
+      expect(find.byKey(const Key('dua-search-field')), findsNothing);
+      expect(
+        Directionality.of(tester.element(pending)),
+        code == 'ar' ? TextDirection.rtl : TextDirection.ltr,
+      );
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      expect(_selectedIndex(tester), 0);
+    });
+  }
+
+  testWidgets('Dualar respects the offline navigation guard', (tester) async {
+    var checks = 0;
+    await _pumpShell(
+      tester,
+      guard: () async {
+        checks++;
+        return false;
+      },
+    );
+    await _tapShortcut(tester, 'dua');
+    expect(checks, 1);
+    expect(find.byType(DuaLibraryPage), findsNothing);
+    expect(find.byType(SnackBar), findsOneWidget);
   });
 }
 
 Future<void> _pumpShell(
   WidgetTester tester, {
   Future<bool> Function()? guard,
+  Locale locale = const Locale('tr'),
 }) async {
   await tester.pumpWidget(
     MaterialApp(
-      locale: const Locale('tr'),
+      locale: locale,
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       supportedLocales: AppLocalizations.supportedLocales,
       home: AppShell(
