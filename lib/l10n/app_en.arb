@@ -191,5 +191,19 @@
   "mealIntegrityValue": "Pinned with SHA-256 and validated fail-closed",
   "sourceTransparencyTitle": "Source transparency",
   "sourceTransparencyBody": "Translations, hadith, duas, dhikr, history, and prophet content are recorded separately with their own source and review status. Uncertain information is not presented as certain.",
-  "comingSoon": "This section is being built in specification order."
+  "comingSoon": "This section is being built in specification order.",
+  "onboardingLanguageTitle": "Choose your app language",
+  "onboardingLanguageTr": "Turkish",
+  "onboardingLanguageEn": "English",
+  "onboardingLanguageAr": "Arabic",
+  "onboardingIntroTitle": "Welcome to Islamic Life",
+  "onboardingIntroBody": "Explore four main sections:",
+  "onboardingHistory": "Islamic history and prophets",
+  "onboardingNext": "Next",
+  "onboardingNotificationsAvailability": "Dua and religious day reminders are only sent when verified content is available.",
+  "onboardingNotificationSettings": "Choose individual reminders",
+  "onboardingFinish": "Open the app",
+  "onboardingSaveError": "Could not save your language. Try again or continue for this session.",
+  "onboardingContinueWithoutSaving": "Continue without saving",
+  "notificationProfileSubtitle": "Control each category independently. All notifications are opt-in."
 }

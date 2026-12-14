@@ -12,6 +12,7 @@ import 'package:islami_hayat/features/notifications/data/secure_notification_pre
 import 'package:islami_hayat/features/notifications/domain/daily_verse_notification_t0291.dart';
 import 'package:islami_hayat/features/notifications/domain/dhikr_reminder_t0293.dart';
 import 'package:islami_hayat/features/notifications/domain/religious_day_reminder_t0294.dart';
+import 'package:islami_hayat/features/onboarding/onboarding_preferences.dart';
 import 'package:islami_hayat/features/premium/domain/secure_entitlement_cache_t0277.dart';
 import 'package:islami_hayat/features/today/data/daily_verse_repository.dart';
 
@@ -20,7 +21,11 @@ Future<void> main() async {
 
   // Entitlement restore is startup-critical: an offline PRO user must never
   // flash or fall back to FREE while the secure local entitlement is loading.
-  final initialEntitlement = await SecureEntitlementCacheT0277().restoreOffline();
+  final onboarding = OnboardingPreferences(SecurePrivateUserStore());
+  final storedLanguage = onboarding.restoreLanguage();
+  final initialEntitlement = await SecureEntitlementCacheT0277()
+      .restoreOffline();
+  final language = await storedLanguage;
   final verifier = InternetReachabilityVerifier(
     client: const IoInternetProbeClient(),
   );
@@ -28,6 +33,11 @@ Future<void> main() async {
 
   runApp(
     IslamiHayatApp(
+      locale: language == null ? null : Locale(language),
+      onboardingPreferences: onboarding,
+      onOnboardingComplete: (languageCode) => unawaited(
+        _restoreNotificationsAfterFirstFrame(notificationRuntime, languageCode),
+      ),
       startupAccessVerifier: verifier,
       initialEntitlement: initialEntitlement,
       notificationTapController: notificationRuntime.tapController,
@@ -40,12 +50,25 @@ Future<void> main() async {
   // NotificationRuntime keeps the initial launch payload pending until the app
   // consumes it, so notification deep links remain lossless after deferral.
   WidgetsBinding.instance.addPostFrameCallback((_) {
-    unawaited(_restoreNotificationsAfterFirstFrame(notificationRuntime));
+    unawaited(
+      language == null
+          ? _initializeNotifications(notificationRuntime)
+          : _restoreNotificationsAfterFirstFrame(notificationRuntime, language),
+    );
   });
+}
+
+Future<void> _initializeNotifications(NotificationRuntimeT0291 runtime) async {
+  try {
+    await runtime.initialize();
+  } on Object {
+    // No permission prompt at startup. Settings can retry initialization.
+  }
 }
 
 Future<void> _restoreNotificationsAfterFirstFrame(
   NotificationRuntimeT0291 notificationRuntime,
+  String languageCode,
 ) async {
   try {
     await notificationRuntime.initialize();
@@ -54,7 +77,6 @@ Future<void> _restoreNotificationsAfterFirstFrame(
       SecurePrivateUserStore(),
     );
     final platformLocale = WidgetsBinding.instance.platformDispatcher.locale;
-    final languageCode = platformLocale.languageCode;
 
     // Each category reconciles independently. A Quran/data failure in the
     // daily-verse path must not suppress the user's unrelated reminders.

@@ -191,5 +191,19 @@
   "mealIntegrityValue": "SHA-256 ile sabitlenmiş ve fail-closed doğrulanır",
   "sourceTransparencyTitle": "Kaynak şeffaflığı",
   "sourceTransparencyBody": "Meal, hadis, dua, zikir, tarih ve peygamber içerikleri kendi kaynak ve inceleme durumlarıyla ayrı ayrı kaydedilir. Belirsiz bilgi kesinmiş gibi sunulmaz.",
-  "comingSoon": "Bu bölüm şartname sırasıyla hazırlanıyor."
+  "comingSoon": "Bu bölüm şartname sırasıyla hazırlanıyor.",
+  "onboardingLanguageTitle": "Uygulama dilini seç",
+  "onboardingLanguageTr": "Türkçe",
+  "onboardingLanguageEn": "İngilizce",
+  "onboardingLanguageAr": "Arapça",
+  "onboardingIntroTitle": "İslami Hayat’a hoş geldin",
+  "onboardingIntroBody": "Uygulamada dört ana bölüm var:",
+  "onboardingHistory": "İslam tarihi ve peygamberler",
+  "onboardingNext": "İleri",
+  "onboardingNotificationsAvailability": "Dua ve dinî gün bildirimleri yalnız doğrulanmış içerik bulunduğunda gönderilir.",
+  "onboardingNotificationSettings": "Bildirimleri ayrı ayrı seç",
+  "onboardingFinish": "Uygulamaya geç",
+  "onboardingSaveError": "Dil seçimi kaydedilemedi. Yeniden deneyebilir ya da bu oturum için devam edebilirsin.",
+  "onboardingContinueWithoutSaving": "Kaydetmeden devam et",
+  "notificationProfileSubtitle": "Her kategoriyi ayrı yönet. Tüm bildirimler isteğe bağlıdır."
 }

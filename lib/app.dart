@@ -3,13 +3,15 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:islami_hayat/core/network/internet_reachability.dart';
 import 'package:islami_hayat/core/theme/app_theme.dart';
 import 'package:islami_hayat/features/notifications/domain/daily_verse_notification_t0291.dart';
+import 'package:islami_hayat/features/onboarding/onboarding_page.dart';
+import 'package:islami_hayat/features/onboarding/onboarding_preferences.dart';
 import 'package:islami_hayat/features/premium/domain/content_transition_access_guard.dart';
 import 'package:islami_hayat/features/premium/domain/entitlement_state_machine.dart';
 import 'package:islami_hayat/features/premium/presentation/startup_access_gate.dart';
 import 'package:islami_hayat/l10n/app_localizations.dart';
 import 'package:islami_hayat/shell/app_shell.dart';
 
-class IslamiHayatApp extends StatelessWidget {
+class IslamiHayatApp extends StatefulWidget {
   const IslamiHayatApp({
     super.key,
     this.locale,
@@ -17,6 +19,9 @@ class IslamiHayatApp extends StatelessWidget {
     this.initialEntitlement = const EntitlementState.free(),
     this.freeHomeBanner,
     this.notificationTapController,
+    this.onboardingPreferences,
+    this.onOnboardingComplete,
+    this.onOpenNotificationSettings,
   });
 
   /// Optional explicit locale used by the in-app language setting and by
@@ -40,25 +45,54 @@ class IslamiHayatApp extends StatelessWidget {
 
   final NotificationTapControllerT0291? notificationTapController;
 
+  final OnboardingPreferences? onboardingPreferences;
+  final ValueChanged<String>? onOnboardingComplete;
+  final Future<void> Function(BuildContext)? onOpenNotificationSettings;
+
+  @override
+  State<IslamiHayatApp> createState() => _IslamiHayatAppState();
+}
+
+class _IslamiHayatAppState extends State<IslamiHayatApp> {
+  late var _needsOnboarding =
+      widget.onboardingPreferences != null && widget.locale == null;
+  Locale? _selectedLocale;
+
+  Future<bool> _completeOnboarding({bool persist = true}) async {
+    final code = _selectedLocale?.languageCode;
+    if (code == null) return false;
+    if (persist) {
+      try {
+        await widget.onboardingPreferences!.complete(code);
+      } on Object {
+        return false;
+      }
+    }
+    if (!mounted) return false;
+    setState(() => _needsOnboarding = false);
+    widget.onOnboardingComplete?.call(code);
+    return true;
+  }
+
   @override
   Widget build(BuildContext context) {
-    final verifier = startupAccessVerifier;
+    final verifier = widget.startupAccessVerifier;
     final transitionGuard = verifier == null
         ? null
         : ContentTransitionAccessGuard(
-            entitlement: initialEntitlement,
+            entitlement: widget.initialEntitlement,
             verifier: verifier,
           );
     final shell = AppShell(
       canEnterNewContent: transitionGuard?.canEnterNewContent,
-      entitlement: initialEntitlement,
-      freeHomeBanner: freeHomeBanner,
-      notificationTapController: notificationTapController,
+      entitlement: widget.initialEntitlement,
+      freeHomeBanner: widget.freeHomeBanner,
+      notificationTapController: widget.notificationTapController,
     );
     final home = verifier == null
         ? shell
         : StartupAccessGate(
-            entitlement: initialEntitlement,
+            entitlement: widget.initialEntitlement,
             verifier: verifier,
             child: shell,
           );
@@ -69,7 +103,7 @@ class IslamiHayatApp extends StatelessWidget {
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: ThemeMode.system,
-      locale: locale,
+      locale: _selectedLocale ?? widget.locale,
       supportedLocales: AppLocalizations.supportedLocales,
       localizationsDelegates: const [
         AppLocalizations.delegate,
@@ -86,7 +120,16 @@ class IslamiHayatApp extends StatelessWidget {
         }
         return const Locale('tr');
       },
-      home: home,
+      home: _needsOnboarding
+          ? OnboardingPage(
+              onLanguageSelected: (code) =>
+                  setState(() => _selectedLocale = Locale(code)),
+              onComplete: _completeOnboarding,
+              onContinueWithoutSaving: () =>
+                  _completeOnboarding(persist: false),
+              onOpenNotificationSettings: widget.onOpenNotificationSettings,
+            )
+          : home,
     );
   }
 }

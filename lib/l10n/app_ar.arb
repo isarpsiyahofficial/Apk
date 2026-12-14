@@ -191,5 +191,19 @@
   "mealIntegrityValue": "مثبّتة ببصمة SHA-256 وتُرفض البيانات عند فشل التحقق",
   "sourceTransparencyTitle": "شفافية المصادر",
   "sourceTransparencyBody": "تُسجَّل الترجمات والأحاديث والأدعية والأذكار والتاريخ ومحتوى الأنبياء كلٌّ على حدة مع مصدره وحالة مراجعته. ولا تُعرض المعلومة غير اليقينية وكأنها يقينية.",
-  "comingSoon": "يجري بناء هذا القسم وفق ترتيب المواصفات."
+  "comingSoon": "يجري بناء هذا القسم وفق ترتيب المواصفات.",
+  "onboardingLanguageTitle": "اختر لغة التطبيق",
+  "onboardingLanguageTr": "التركية",
+  "onboardingLanguageEn": "الإنجليزية",
+  "onboardingLanguageAr": "العربية",
+  "onboardingIntroTitle": "أهلاً بك في الحياة الإسلامية",
+  "onboardingIntroBody": "تعرّف على الأقسام الأربعة:",
+  "onboardingHistory": "التاريخ الإسلامي والأنبياء",
+  "onboardingNext": "التالي",
+  "onboardingNotificationsAvailability": "لا تُرسَل تذكيرات الدعاء والمناسبات الدينية إلا عند توفر محتوى موثوق.",
+  "onboardingNotificationSettings": "اختر كل تذكير على حدة",
+  "onboardingFinish": "انتقل إلى التطبيق",
+  "onboardingSaveError": "تعذّر حفظ اللغة. حاول مرة أخرى أو تابع لهذه الجلسة.",
+  "onboardingContinueWithoutSaving": "تابع دون حفظ",
+  "notificationProfileSubtitle": "تحكم بكل فئة بشكل مستقل. جميع الإشعارات اختيارية."
 }
