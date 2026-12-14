@@ -21,6 +21,8 @@ class TodayPage extends StatefulWidget {
     this.onContinueQuran,
     this.onOpenDailyVerse,
     this.onOpenProphetStory,
+    this.onOpenDhikr,
+    this.onOpenExplore,
   }) : quranProgressRepository = quranProgressRepository ??
             QuranReadingProgressRepository(SecurePrivateUserStore()),
        verseUserStateRepository =
@@ -34,6 +36,8 @@ class TodayPage extends StatefulWidget {
   final VoidCallback? onContinueQuran;
   final Future<void> Function(QuranAddress address)? onOpenDailyVerse;
   final ValueChanged<String>? onOpenProphetStory;
+  final VoidCallback? onOpenDhikr;
+  final VoidCallback? onOpenExplore;
 
   @override
   State<TodayPage> createState() => _TodayPageState();
@@ -150,10 +154,10 @@ class _TodayPageState extends State<TodayPage> {
           const SizedBox(height: 34),
           _QuickActions(
             items: [
-              _QuickActionData(Icons.search, l10n.quickTopicSearch),
-              _QuickActionData(Icons.volunteer_activism_outlined, l10n.quickDuas),
-              _QuickActionData(Icons.touch_app_outlined, l10n.quickDhikr),
-              _QuickActionData(Icons.explore_outlined, l10n.quickExplore),
+              _QuickActionData('topic-search', Icons.search, l10n.quickTopicSearch),
+              _QuickActionData('dua', Icons.volunteer_activism_outlined, l10n.quickDuas),
+              _QuickActionData('dhikr', Icons.touch_app_outlined, l10n.quickDhikr, onTap: widget.onOpenDhikr),
+              _QuickActionData('explore', Icons.explore_outlined, l10n.quickExplore, onTap: widget.onOpenExplore),
             ],
           ),
           const SizedBox(height: 28),
@@ -572,14 +576,18 @@ class _QuickAction extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final color = item.onTap == null
+        ? theme.colorScheme.onSurfaceVariant
+        : theme.colorScheme.primary;
     return InkWell(
-      onTap: () {},
+      key: ValueKey('today-quick-${item.id}'),
+      onTap: item.onTap,
       borderRadius: BorderRadius.circular(14),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
         child: Row(
           children: [
-            Icon(item.icon, color: theme.colorScheme.primary, size: 21),
+            Icon(item.icon, color: color, size: 21),
             const SizedBox(width: 10),
             Expanded(
               child: Text(item.label, style: theme.textTheme.labelLarge),
@@ -592,8 +600,10 @@ class _QuickAction extends StatelessWidget {
 }
 
 class _QuickActionData {
-  const _QuickActionData(this.icon, this.label);
+  const _QuickActionData(this.id, this.icon, this.label, {this.onTap});
 
+  final String id;
   final IconData icon;
   final String label;
+  final VoidCallback? onTap;
 }

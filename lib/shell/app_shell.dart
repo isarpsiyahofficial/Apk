@@ -237,6 +237,8 @@ class _AppShellState extends State<AppShell> {
           now: widget.todayNow,
           onContinueQuran: () => unawaited(_select(1)),
           onOpenDailyVerse: _openQuranAt,
+          onOpenDhikr: () => unawaited(_select(3)),
+          onOpenExplore: () => unawaited(_select(2)),
           onOpenProphetStory: (prophetId) =>
               unawaited(_openProphetStory(prophetId)),
         ),
