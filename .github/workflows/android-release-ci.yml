@@ -24,6 +24,7 @@ jobs:
         uses: subosito/flutter-action@v2
         with:
           channel: stable
+          flutter-version: '3.47.7'
           cache: true
       - name: Generate clean Android runner
         run: flutter create --platforms=android --project-name islami_hayat .
