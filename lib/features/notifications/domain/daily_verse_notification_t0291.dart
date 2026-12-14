@@ -5,6 +5,12 @@ import 'package:islami_hayat/features/quran/data/quran_search_repository.dart';
 import 'package:islami_hayat/features/today/data/daily_verse_repository.dart';
 
 const int dailyVerseNotificationIdT0291 = 2901;
+const int dailyVerseScheduleDaysT0291 = 14;
+const int _dailyVerseExtraIdBase = 29100;
+
+int _dailyVerseSlotId(int dayOffset) => dayOffset == 0
+    ? dailyVerseNotificationIdT0291
+    : _dailyVerseExtraIdBase + dayOffset;
 const String notificationDeepLinkSchemeT0291 = 'islami-hayat';
 const String notificationQuranDeepLinkHostT0291 = 'quran';
 const int dailyVerseDefaultHourT0291 = 9;
@@ -16,8 +22,7 @@ final class LocalNotificationRequestT0291 {
     required this.title,
     required this.body,
     required this.payload,
-    this.contentExposure =
-        NotificationContentExposureT0296.teaserReferenceOnly,
+    this.contentExposure = NotificationContentExposureT0296.teaserReferenceOnly,
   });
 
   final int id;
@@ -95,9 +100,9 @@ final class DailyVerseNotificationCoordinatorT0291 {
     required DailyVerseDataSource dailyVerseDataSource,
     required NotificationPreferencesStore preferencesStore,
     required LocalNotificationSchedulerT0291 scheduler,
-  })  : _dailyVerseDataSource = dailyVerseDataSource,
-        _preferencesStore = preferencesStore,
-        _scheduler = scheduler;
+  }) : _dailyVerseDataSource = dailyVerseDataSource,
+       _preferencesStore = preferencesStore,
+       _scheduler = scheduler;
 
   final DailyVerseDataSource _dailyVerseDataSource;
   final NotificationPreferencesStore _preferencesStore;
@@ -118,22 +123,37 @@ final class DailyVerseNotificationCoordinatorT0291 {
     _validateLocale(languageCode);
     _validateSchedule(civilDate: civilDate, scheduledAt: scheduledAt);
 
+    await _scheduler.schedule(
+      await _requestForDate(
+        id: dailyVerseNotificationIdT0291,
+        civilDate: civilDate,
+        scheduledAt: scheduledAt,
+        languageCode: languageCode,
+      ),
+    );
+  }
+
+  Future<LocalNotificationRequestT0291> _requestForDate({
+    required int id,
+    required DateTime civilDate,
+    required DateTime scheduledAt,
+    required String languageCode,
+  }) async {
     final verse = await _dailyVerseDataSource.forDate(
       date: civilDate,
       languageCode: languageCode,
     );
 
     final copy = _copyFor(languageCode, verse.sourceLabel);
-    await _scheduler.schedule(
-      LocalNotificationRequestT0291(
-        id: dailyVerseNotificationIdT0291,
-        scheduledAt: scheduledAt,
-        title: copy.title,
-        body: copy.body,
-        payload: '$notificationDeepLinkSchemeT0291://'
-            '$notificationQuranDeepLinkHostT0291/'
-            '${verse.address.surah}/${verse.address.ayah}',
-      ),
+    return LocalNotificationRequestT0291(
+      id: id,
+      scheduledAt: scheduledAt,
+      title: copy.title,
+      body: copy.body,
+      payload:
+          '$notificationDeepLinkSchemeT0291://'
+          '$notificationQuranDeepLinkHostT0291/'
+          '${verse.address.surah}/${verse.address.ayah}',
     );
   }
 
@@ -149,7 +169,8 @@ final class DailyVerseNotificationCoordinatorT0291 {
     required DateTime civilDate,
     required DateTime scheduledAt,
   }) {
-    final sameCivilDay = civilDate.year == scheduledAt.year &&
+    final sameCivilDay =
+        civilDate.year == scheduledAt.year &&
         civilDate.month == scheduledAt.month &&
         civilDate.day == scheduledAt.day;
     if (!sameCivilDay) {
@@ -164,21 +185,20 @@ final class DailyVerseNotificationCoordinatorT0291 {
   static _DailyVerseNotificationCopy _copyFor(
     String languageCode,
     String sourceLabel,
-  ) =>
-      switch (languageCode) {
-        'ar' => _DailyVerseNotificationCopy(
-            title: 'آية اليوم',
-            body: 'افتح آية اليوم من مصدر القرآن الموثّق: $sourceLabel',
-          ),
-        'en' => _DailyVerseNotificationCopy(
-            title: 'Verse of the day',
-            body: 'Open today’s verse from the verified Quran source: $sourceLabel',
-          ),
-        _ => _DailyVerseNotificationCopy(
-            title: 'Günün Ayeti',
-            body: 'Bugünün ayetini doğrulanmış Kur’an kaynağından aç: $sourceLabel',
-          ),
-      };
+  ) => switch (languageCode) {
+    'ar' => _DailyVerseNotificationCopy(
+      title: 'آية اليوم',
+      body: 'افتح آية اليوم من مصدر القرآن الموثّق: $sourceLabel',
+    ),
+    'en' => _DailyVerseNotificationCopy(
+      title: 'Verse of the day',
+      body: 'Open today’s verse from the verified Quran source: $sourceLabel',
+    ),
+    _ => _DailyVerseNotificationCopy(
+      title: 'Günün Ayeti',
+      body: 'Bugünün ayetini doğrulanmış Kur’an kaynağından aç: $sourceLabel',
+    ),
+  };
 }
 
 /// Production scheduling policy for the daily-verse reminder.
@@ -193,18 +213,48 @@ final class DailyVerseNotificationOrchestratorT0291 {
     DateTime Function()? now,
     this.deliveryHour,
     this.deliveryMinute = 0,
-  })  : _coordinator = coordinator,
-        _now = now ?? DateTime.now;
+  }) : _coordinator = coordinator,
+       _now = now ?? DateTime.now;
 
   final DailyVerseNotificationCoordinatorT0291 _coordinator;
   final DateTime Function() _now;
   final int? deliveryHour;
   final int deliveryMinute;
 
+  // Startup and preference edits share the production scheduler. Process
+  // these in call order so a stale plan cannot undo a newer opt-out or time.
+  static final _pending = Expando<Future<void>>();
+
   Future<void> sync({
     required String languageCode,
     required NotificationPreferences preferences,
+  }) {
+    final scheduler = _coordinator._scheduler;
+    final previous = _pending[scheduler] ?? Future<void>.value();
+    final current = previous.then(
+      (_) => _sync(languageCode: languageCode, preferences: preferences),
+    );
+    _pending[scheduler] = current.then<void>(
+      (_) {},
+      onError: (Object _, StackTrace __) {},
+    );
+    return current;
+  }
+
+  Future<void> _sync({
+    required String languageCode,
+    required NotificationPreferences preferences,
   }) async {
+    final scheduler = _coordinator._scheduler;
+    if (!preferences.dailyVerse) {
+      await Future.wait([
+        for (var day = 0; day < dailyVerseScheduleDaysT0291; day++)
+          scheduler.cancel(_dailyVerseSlotId(day)),
+      ]);
+      return;
+    }
+
+    DailyVerseNotificationCoordinatorT0291._validateLocale(languageCode);
     final overrideHour = deliveryHour;
     if (overrideHour != null &&
         (overrideHour < 0 ||
@@ -220,39 +270,50 @@ final class DailyVerseNotificationOrchestratorT0291 {
         ? preferences.dailyVerseTime
         : NotificationTime(hour: overrideHour, minute: deliveryMinute);
     final now = _now();
-    var civilDate = DateTime(now.year, now.month, now.day);
-    var scheduledAt = DateTime(
-      civilDate.year,
-      civilDate.month,
-      civilDate.day,
+    DateTime timeOnCivilDay(int offset) => DateTime(
+      now.year,
+      now.month,
+      now.day + offset,
       deliveryTime.hour,
       deliveryTime.minute,
     );
-    if (!scheduledAt.isAfter(now)) {
-      civilDate = civilDate.add(const Duration(days: 1));
-      scheduledAt = DateTime(
-        civilDate.year,
-        civilDate.month,
-        civilDate.day,
-        deliveryTime.hour,
-        deliveryTime.minute,
+    final firstOffset = timeOnCivilDay(0).isAfter(now) ? 0 : 1;
+
+    // A repeating alarm would keep yesterday's deep-link payload. Instead
+    // stock a bounded window of date-specific alarms, refreshed when the app
+    // opens. A civil-day constructor keeps wall-clock times across DST.
+    final requests = <LocalNotificationRequestT0291>[];
+    for (var day = 0; day < dailyVerseScheduleDaysT0291; day++) {
+      final dateOffset = firstOffset + day;
+      final civilDate = DateTime(now.year, now.month, now.day + dateOffset);
+      final scheduledAt = timeOnCivilDay(dateOffset);
+      DailyVerseNotificationCoordinatorT0291._validateSchedule(
+        civilDate: civilDate,
+        scheduledAt: scheduledAt,
+      );
+      requests.add(
+        await _coordinator._requestForDate(
+          id: _dailyVerseSlotId(day),
+          civilDate: civilDate,
+          scheduledAt: scheduledAt,
+          languageCode: languageCode,
+        ),
       );
     }
 
-    await _coordinator.syncForDate(
-      civilDate: civilDate,
-      scheduledAt: scheduledAt,
-      languageCode: languageCode,
-      preferencesOverride: preferences,
-    );
+    for (final request in requests) {
+      // Asset verification can carry us past the first minute boundary.
+      if (request.scheduledAt.isAfter(_now())) {
+        await scheduler.schedule(request);
+      } else {
+        await scheduler.cancel(request.id);
+      }
+    }
   }
 }
 
 final class _DailyVerseNotificationCopy {
-  const _DailyVerseNotificationCopy({
-    required this.title,
-    required this.body,
-  });
+  const _DailyVerseNotificationCopy({required this.title, required this.body});
 
   final String title;
   final String body;

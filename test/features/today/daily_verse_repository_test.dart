@@ -1,4 +1,6 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:islami_hayat/features/quran/data/bundled_meal_dataset.dart';
 import 'package:islami_hayat/features/quran/data/canonical_quran_source.dart';
 import 'package:islami_hayat/features/today/data/daily_verse_repository.dart';
 
@@ -36,18 +38,21 @@ void main() {
       expect(evening.translation, morning.translation);
     });
 
-    test('next civil date advances deterministically within the pool', () async {
-      final first = await repository.forDate(
-        date: DateTime(2026, 8, 28),
-        languageCode: 'tr',
-      );
-      final next = await repository.forDate(
-        date: DateTime(2026, 8, 29),
-        languageCode: 'tr',
-      );
+    test(
+      'next civil date advances deterministically within the pool',
+      () async {
+        final first = await repository.forDate(
+          date: DateTime(2026, 8, 28),
+          languageCode: 'tr',
+        );
+        final next = await repository.forDate(
+          date: DateTime(2026, 8, 29),
+          languageCode: 'tr',
+        );
 
-      expect(next.address.key, isNot(first.address.key));
-    });
+        expect(next.address.key, isNot(first.address.key));
+      },
+    );
 
     test('TR and EN use bundled verified meal while AR stays canonical Arabic only', () async {
       final date = DateTime(2026, 8, 28);
@@ -66,12 +71,31 @@ void main() {
       expect(ar.surahDisplayName, isNotEmpty);
     });
 
+    test('several dates reuse one verified meal load per locale', () async {
+      final loads = <String>[];
+      final repo = DailyVerseRepository(
+        mealLoader: BundledMealDatasetLoader(
+          bytesLoader: (path) {
+            loads.add(path);
+            return rootBundle.load(path);
+          },
+        ),
+      );
+      for (var day = 1; day <= 14; day++) {
+        await repo.forDate(date: DateTime(2026, 9, day), languageCode: 'tr');
+      }
+      await repo.forDate(date: DateTime(2026, 9, 1), languageCode: 'en');
+      await repo.forDate(date: DateTime(2026, 9, 1), languageCode: 'ar');
+      expect(loads, [
+        'assets/quran/meals/turkish_rwwad.json',
+        'assets/quran/meals/english_rwwad.json',
+      ]);
+    });
+
     test('unsupported locale fails closed', () {
       expect(
-        () => repository.forDate(
-          date: DateTime(2026, 8, 28),
-          languageCode: 'de',
-        ),
+        () =>
+            repository.forDate(date: DateTime(2026, 8, 28), languageCode: 'de'),
         throwsA(isA<UnsupportedError>()),
       );
     });

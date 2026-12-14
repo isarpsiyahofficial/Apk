@@ -68,6 +68,23 @@ final class DailyVerseRepository implements DailyVerseDataSource {
 
   final CanonicalQuranAssetLoader _quranLoader;
   final BundledMealDatasetLoader _mealLoader;
+  final _mealByLocale = <String, Future<BundledMealDataset>>{};
+
+  Future<BundledMealDataset> _mealForLocale(String languageCode) async {
+    final load = _mealByLocale.putIfAbsent(
+      languageCode,
+      () => _mealLoader.loadForLocale(languageCode),
+    );
+    try {
+      return await load;
+    } catch (_) {
+      // Do not permanently cache a transient asset-load failure.
+      if (identical(_mealByLocale[languageCode], load)) {
+        _mealByLocale.remove(languageCode);
+      }
+      rethrow;
+    }
+  }
 
   @override
   Future<DailyVerse> forDate({
@@ -85,7 +102,7 @@ final class DailyVerseRepository implements DailyVerseDataSource {
 
     String? translation;
     if (languageCode == 'tr' || languageCode == 'en') {
-      final meal = await _mealLoader.loadForLocale(languageCode);
+      final meal = await _mealForLocale(languageCode);
       translation = meal.verse(address.surah, address.ayah).translation;
     }
 
@@ -93,9 +110,8 @@ final class DailyVerseRepository implements DailyVerseDataSource {
       address: address,
       arabic: ayah.arabic,
       translation: translation,
-      surahDisplayName: quranSuraName(
-        address.surah,
-      ).displayNameForLocale(languageCode),
+      surahDisplayName: quranSuraName(address.surah)
+          .displayNameForLocale(languageCode),
     );
   }
 }

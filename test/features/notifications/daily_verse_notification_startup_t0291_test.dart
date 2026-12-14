@@ -25,69 +25,82 @@ void main() {
     await startup.reconcile(languageCode: 'en');
 
     expect(store.loadCount, 1);
-    expect(source.languageCodes, ['en']);
-    expect(scheduler.requests, hasLength(1));
     expect(
-      scheduler.requests.single.scheduledAt,
-      DateTime(2026, 9, 10, 8, 20),
+      source.languageCodes,
+      List.filled(dailyVerseScheduleDaysT0291, 'en'),
     );
+    expect(scheduler.requests, hasLength(dailyVerseScheduleDaysT0291));
+    expect(scheduler.requests.first.scheduledAt, DateTime(2026, 9, 10, 8, 20));
   });
 
-  test('T0291 startup reconciliation cancels opt-out without reading verse', () async {
-    final scheduler = _Scheduler();
-    final source = _Source();
-    final store = _Store(const NotificationPreferences(dailyVerse: false));
-    final startup = _startup(
-      store: store,
-      scheduler: scheduler,
-      source: source,
-      now: DateTime(2026, 9, 10, 7),
-    );
+  test(
+    'T0291 startup reconciliation cancels opt-out without reading verse',
+    () async {
+      final scheduler = _Scheduler();
+      final source = _Source();
+      final store = _Store(const NotificationPreferences(dailyVerse: false));
+      final startup = _startup(
+        store: store,
+        scheduler: scheduler,
+        source: source,
+        now: DateTime(2026, 9, 10, 7),
+      );
 
-    await startup.reconcile(languageCode: 'tr');
+      await startup.reconcile(languageCode: 'tr');
 
-    expect(source.languageCodes, isEmpty);
-    expect(scheduler.requests, isEmpty);
-    expect(scheduler.cancelled, [dailyVerseNotificationIdT0291]);
-  });
+      expect(source.languageCodes, isEmpty);
+      expect(scheduler.requests, isEmpty);
+      expect(scheduler.cancelled, hasLength(dailyVerseScheduleDaysT0291));
+      expect(scheduler.cancelled.first, dailyVerseNotificationIdT0291);
+    },
+  );
 
-  test('T0291 unsupported device locale falls back to Turkish safely', () async {
-    final scheduler = _Scheduler();
-    final source = _Source();
-    final store = _Store(const NotificationPreferences(dailyVerse: true));
-    final startup = _startup(
-      store: store,
-      scheduler: scheduler,
-      source: source,
-      now: DateTime(2026, 9, 10, 7),
-    );
+  test(
+    'T0291 unsupported device locale falls back to Turkish safely',
+    () async {
+      final scheduler = _Scheduler();
+      final source = _Source();
+      final store = _Store(const NotificationPreferences(dailyVerse: true));
+      final startup = _startup(
+        store: store,
+        scheduler: scheduler,
+        source: source,
+        now: DateTime(2026, 9, 10, 7),
+      );
 
-    await startup.reconcile(languageCode: 'de');
+      await startup.reconcile(languageCode: 'de');
 
-    expect(source.languageCodes, ['tr']);
-    expect(scheduler.requests, hasLength(1));
-  });
+      expect(
+        source.languageCodes,
+        List.filled(dailyVerseScheduleDaysT0291, 'tr'),
+      );
+      expect(scheduler.requests, hasLength(dailyVerseScheduleDaysT0291));
+    },
+  );
 
-  test('T0291 preference read failure does not schedule stale defaults', () async {
-    final scheduler = _Scheduler();
-    final source = _Source();
-    final store = _ThrowingStore();
-    final startup = _startup(
-      store: store,
-      scheduler: scheduler,
-      source: source,
-      now: DateTime(2026, 9, 10, 7),
-    );
+  test(
+    'T0291 preference read failure does not schedule stale defaults',
+    () async {
+      final scheduler = _Scheduler();
+      final source = _Source();
+      final store = _ThrowingStore();
+      final startup = _startup(
+        store: store,
+        scheduler: scheduler,
+        source: source,
+        now: DateTime(2026, 9, 10, 7),
+      );
 
-    await expectLater(
-      startup.reconcile(languageCode: 'tr'),
-      throwsStateError,
-    );
+      await expectLater(
+        startup.reconcile(languageCode: 'tr'),
+        throwsStateError,
+      );
 
-    expect(source.languageCodes, isEmpty);
-    expect(scheduler.requests, isEmpty);
-    expect(scheduler.cancelled, isEmpty);
-  });
+      expect(source.languageCodes, isEmpty);
+      expect(scheduler.requests, isEmpty);
+      expect(scheduler.cancelled, isEmpty);
+    },
+  );
 }
 
 DailyVerseNotificationStartupT0291 _startup({
