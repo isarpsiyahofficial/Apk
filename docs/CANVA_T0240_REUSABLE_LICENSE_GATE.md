@@ -39,3 +39,21 @@ A visual can become one of the final 100 reusable in-app backgrounds only when *
 `CANVA_VISUAL_CANDIDATES.md` remains a discovery list only. Titles are not unique license identities and cannot establish Free/Pro/AI/source-license status. No candidate is promoted into the APK/AAB asset manifest until its exact Canva source information and independent reuse rights are captured.
 
 This deliberately keeps TEST_MATRIX S01–S03 and TODO T0240 open until 100 real files satisfy the gate. The implementation must not weaken this rule merely to reach a numeric target.
+## 2026-12-14 checkpoint
+
+- The candidate list has 100 display titles with broad collection links. It
+  contains no item-specific license evidence or exact file hashes. The app
+  asset declarations do not bundle a share-background directory. Current
+  release-verified count from this repository: **0/100**.
+- The current Canva agreement, sections 9.10–9.12, restricts reusable or
+  extractable/exportable electronic content; it also points to separate
+  Pixabay/Pexels/CC0 licenses for possible exceptions. Check the exact
+  element and source asset, not just the Canva template's price or title.
+- Record each allowed exact asset's source link/ID, file SHA-256, creator,
+  independent license and evidence date before putting it in the candidate
+  packaging manifest. No religious text may be baked into that background.
+- The long Arabic ayah fixture exercises canonical text, locked attribution,
+  the four PNG sizes and the Dart method-channel arguments. It uses a solid
+  test color, no candidate Canva file, and a mock Android receiver. It does
+  not qualify as device shares, in-app production share screen coverage or
+  the final 100 × 4 crop/readability checks. Leave the release matrix open.
