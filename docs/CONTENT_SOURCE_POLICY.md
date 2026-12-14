@@ -32,7 +32,7 @@
 
 - Source/about/API: https://quranenc.com/en/home/about
 - QuranEnc describes its project as providing free, trustworthy translations/exegeses prepared and reviewed by specialized bodies, including formats usable by applications and systems.
-- Current selected, pinned datasets: QuranEnc Turkish Rowad v1.0.4 (`turkish_rwwad`) and English Rowwad v1.0.19 (`english_rwwad`); the reviewed canonical assets and license/source attribution are recorded in `TODO.md` T0021–T0022 and `TEST_MATRIX.md` D03/D04. These PASS records apply to their exact pinned assets, not future revisions.
+- Current selected, pinned datasets: QuranEnc Turkish Rowad v1.0.4 (`turkish_rwwad`) and English Rowwad v1.0.19 (`english_rwwad`); the reviewed canonical assets and license/source attribution are recorded in `TODO.md` T0021–T0022 and `TEST_MATRIX.md` D03/D04. Historical verification applies to the exact bundled versions only. D04 is open because live English v1.0.22 fails the pinned packaging gate; see [priority review](QURANENC_EN_1022_PRIORITY_REVIEW.md).
 - Ongoing import/release gate: preserve exact translation keys, publisher, version, terms and attribution, source-response/asset hashes and retrieval evidence; do not silently edit the translation, strip required notices, infer broader reuse rights or accept drift. New or unclear offline/redistribution rights remain HOLD pending evidence.
 - Do not assume Tanzil's Arabic-text CC BY 3.0 license grants commercial redistribution rights for translations listed on Tanzil; translation rights are reviewed separately.
 

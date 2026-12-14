@@ -51,7 +51,7 @@ Bu matris `SPECIFICATION.md` + `SPECIFICATION_V1_2_DELTA.md` + `TODO.md` ile bir
 | D01 | 114 sure ve ayet sayıları source hash ile | PASS | Tanzil Uthmani v1.1 exact source: 114 sure / 6236 ayet; `Quran Source Verify` SUCCESS; runtime `canonical_quran_source_test.dart` bağımsız sure-ayet sırasını doğruluyor |
 | D02 | Arapça Kur’an exact source integrity | PASS | pinned exact-byte SHA-256 `bf4f57b968d03f4131c070b1e285da9be0e0a108a21c910e872801ca273312c8`; 1,370,878 byte; attribution footer dahil; `prepare_quran_asset.py` + release packaging + runtime fail-closed hash testi PASS |
 | D03 | TR meal source/license/version | PASS | QuranEnc `turkish_rwwad` Rowad; V1.0.4; 114 sure / 6236 ayet; canonical SHA-256 `a0c001b1e690cc022351d55b9951a7410fde4a6266638766c553fa91f401b1b7`; `QuranEnc Meal Verify` SUCCESS; 114 ayrı source-response hash |
-| D04 | EN meal source/license/version | PASS | QuranEnc `english_rwwad` Rowwad; V1.0.19; 114 sure / 6236 ayet; canonical SHA-256 `24c81ccfa5818e417b96f3b457955d34308a95d006a65c894ac69eaba580a3c0`; `QuranEnc Meal Verify` SUCCESS; 114 ayrı source-response hash |
+| D04 | EN meal source/license/version | FAIL | Paketli 1.0.19 için geçmiş kanıt geçerli; canlı QuranEnc 1.0.22 yeni canonical hash üretiyor ve paket denetiminde reddediliyor. [Öncelikli fark incelemesi](docs/QURANENC_EN_1022_PRIORITY_REVIEW.md). |
 | D05 | Dua source/status/authenticity | TODO | |
 | D06 | Genel dua yanlışlıkla hadis/ayet değil | TODO | |
 | D07 | Zikir sayıları source-backed vs kişisel | TODO | |
